@@ -10,13 +10,15 @@ A companion web app for a Brother KH-881 punchcard knitting machine (24-stitch c
 - `src/app-cards.js`: punchcard designer, fabric preview, Cricut cut files.
 - `src/styles.css`, `src/index.template.html`
 - `build.js`: inlines everything into `dist/index.html` (one self-contained file, no dependencies).
+- `src/pwa/`: web app manifest and the knitted K icons, copied to `dist/` as they are. `tools/make_icons.py` redraws the icons (needs Pillow, only when the icon changes).
+- `src/sw.js`: service worker for offline use. `build.js` stamps its cache version from a hash of the built files.
 - `test/core.test.js`: `node test/core.test.js`
 
 Commands: `node test/core.test.js && node build.js`
 
 ## Rules
 
-- Vanilla JS, no framework, no build dependencies. Keep it one deployable HTML file.
+- Vanilla JS, no framework, no build dependencies. `dist/index.html` must keep working on its own (as a Claude artifact or a lone file); the manifest, icons and service worker beside it only add home-screen install and offline use when hosted.
 - Any change to the maths in `core.js` needs a test. A wrong row count costs an evening of knitting.
 - All data lives in `localStorage` under `knitifi.v1`. Keep that key and the record ids readable by newer versions, or migrate in `normalise()`.
 - No `alert`/`confirm`/`prompt`: use `A.modal` and `A.confirmDlg`.
@@ -34,7 +36,6 @@ Commands: `node test/core.test.js && node build.js`
 
 ## Ideas for next versions
 
-- Host it properly (GitHub Pages or Netlify) with a web app manifest, icons and a service worker so it installs to the home screen and works offline.
 - KnitLeader helper: draw a piece at half scale to trace onto the mylar sheet.
 - More templates: set-in sleeve, raglan, hat, neckline shaping with holding position.
 - Published-pattern entry: "every Nth row T times" as a direct input.

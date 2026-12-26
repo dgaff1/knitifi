@@ -484,6 +484,16 @@
   A.currentSwatch = currentSwatch; A.swatchSelect = swatchSelect; A.saveFile = saveFile; A.safeName = safeName;
   A.go = go; A.render = render; A.rerender = rerender; A.route = route;
 
+  /* ---------- Offline: only when served from a website, not inside a Claude artifact or a lone file ---------- */
+  function offline() {
+    if (window.claude || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.ready.then(function (reg) {
+      var css = document.querySelector('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]');
+      if (reg.active && css) reg.active.postMessage({ fontCss: css.href });
+    }).catch(function () {});
+  }
+
   A.start = function () {
     A.state = load();
     window.addEventListener('hashchange', function () { render(); document.getElementById('view').scrollTop = 0; });
@@ -497,5 +507,6 @@
       }, 150);
     });
     render();
+    offline();
   };
 })();
